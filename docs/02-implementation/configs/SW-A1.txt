@@ -1,0 +1,52 @@
+!==============================================================
+! SW-A1 : switch d'acces Batiment A (VLAN 10 + 20)
+! Projet : Architecture reseau resiliente - campus UFHB
+! Source : Livrable 2.2 (Guide de configuration)
+! Usage  : coller dans la CLI de l'equipement (Packet Tracer)
+!==============================================================
+enable
+configure terminal
+hostname SW-A1
+!
+spanning-tree mode rapid-pvst
+!
+vlan 10
+ name Direction
+vlan 20
+ name Secretariats
+!
+interface range FastEthernet0/3-7
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+interface range FastEthernet0/8-12
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+! Trunk principal vers SW-DIST-1 (actif)
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ no shutdown
+!
+! Trunk de secours vers SW-DIST-2 (bloque par STP tant que DIST-1 est actif)
+interface FastEthernet0/2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ no shutdown
+!
+! Management VLAN 80
+interface vlan 80
+ ip address 10.10.80.20 255.255.255.0
+ no shutdown
+!
+ip default-gateway 10.10.80.1
+!
+end
+write memory

@@ -1,0 +1,52 @@
+!==============================================================
+! SW-B1 : switch d'acces Batiment B (VLAN 30 + 40)
+! Projet : Architecture reseau resiliente - campus UFHB
+! Source : Livrable 2.2 (Guide de configuration)
+! Usage  : coller dans la CLI de l'equipement (Packet Tracer)
+!==============================================================
+enable
+configure terminal
+hostname SW-B1
+!
+spanning-tree mode rapid-pvst
+!
+vlan 30
+ name Salles-Cours
+vlan 40
+ name Labos-Info
+!
+interface range FastEthernet0/3-8
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+interface range FastEthernet0/9-14
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+! Trunk principal vers SW-DIST-1 (actif)
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 30,40
+ no shutdown
+!
+! Trunk de secours vers SW-DIST-2 (bloque par STP tant que DIST-1 est actif)
+interface FastEthernet0/2
+ switchport mode trunk
+ switchport trunk allowed vlan 30,40
+ no shutdown
+!
+! Management VLAN 80
+interface vlan 80
+ ip address 10.10.80.21 255.255.255.0
+ no shutdown
+!
+ip default-gateway 10.10.80.1
+!
+end
+write memory

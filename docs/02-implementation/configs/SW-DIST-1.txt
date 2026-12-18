@@ -1,0 +1,83 @@
+!==============================================================
+! SW-DIST-1 : distribution, Root Bridge (priorite 4096)
+! Projet : Architecture reseau resiliente - campus UFHB
+! Source : Livrable 2.2 (Guide de configuration)
+! Usage  : coller dans la CLI de l'equipement (Packet Tracer)
+!==============================================================
+enable
+configure terminal
+hostname SW-DIST-1
+!
+vlan 10
+ name Direction
+vlan 20
+ name Secretariats
+vlan 30
+ name Salles-Cours
+vlan 40
+ name Labos-Info
+vlan 50
+ name Bibliotheque
+vlan 60
+ name Serveurs-Recherche
+vlan 70
+ name Videosurveillance
+vlan 80
+ name Admin-Reseau
+vlan 90
+ name Serveurs-Centraux
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,40,50,60,70,80,90 priority 4096
+!
+! EtherChannel LACP vers l'autre distribution (mode active des deux cotes)
+interface range FastEthernet0/2-3
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80,90
+ channel-group 1 mode active
+ no shutdown
+!
+interface Port-channel1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80,90
+ no shutdown
+!
+! Trunk vers R1
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80,90
+ no shutdown
+!
+! Trunks vers les switches d'acces (VLAN filtres par batiment)
+interface FastEthernet0/6
+ description SW-A1-Bat-A
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ no shutdown
+!
+interface FastEthernet0/4
+ description SW-B1-Bat-B
+ switchport mode trunk
+ switchport trunk allowed vlan 30,40
+ no shutdown
+!
+interface FastEthernet0/7
+ description SW-C1-Bat-C
+ switchport mode trunk
+ switchport trunk allowed vlan 50,60
+ no shutdown
+!
+interface FastEthernet0/8
+ description SW-D1-Bat-D
+ switchport mode trunk
+ switchport trunk allowed vlan 70,80,90
+ no shutdown
+!
+interface vlan 80
+ ip address 10.10.80.30 255.255.255.0
+ no shutdown
+!
+ip default-gateway 10.10.80.1
+!
+end
+write memory

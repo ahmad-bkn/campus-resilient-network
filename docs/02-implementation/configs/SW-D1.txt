@@ -1,0 +1,64 @@
+!==============================================================
+! SW-D1 : switch d'acces Batiment D (VLAN 70 + 80 + 90)
+! Projet : Architecture reseau resiliente - campus UFHB
+! Source : Livrable 2.2 (Guide de configuration)
+! Usage  : coller dans la CLI de l'equipement (Packet Tracer)
+! Note   : cameras IP (VLAN 70) et serveurs centraux (VLAN 90) : nonegotiate + portfast
+!==============================================================
+enable
+configure terminal
+hostname SW-D1
+!
+spanning-tree mode rapid-pvst
+!
+vlan 70
+ name Videosurveillance
+vlan 80
+ name Admin-Reseau
+vlan 90
+ name Serveurs-Centraux
+!
+interface range FastEthernet0/3-6
+ switchport mode access
+ switchport access vlan 70
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+interface range FastEthernet0/7-11
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+interface range FastEthernet0/12-16
+ switchport mode access
+ switchport access vlan 90
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+! Trunk principal vers SW-DIST-1 (actif)
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 70,80,90
+ no shutdown
+!
+! Trunk de secours vers SW-DIST-2 (bloque par STP tant que DIST-1 est actif)
+interface FastEthernet0/2
+ switchport mode trunk
+ switchport trunk allowed vlan 70,80,90
+ no shutdown
+!
+! Management VLAN 80
+interface vlan 80
+ ip address 10.10.80.23 255.255.255.0
+ no shutdown
+!
+ip default-gateway 10.10.80.1
+!
+end
+write memory

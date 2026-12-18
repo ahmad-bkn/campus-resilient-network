@@ -1,0 +1,54 @@
+!==============================================================
+! SW-C1 : switch d'acces Batiment C (VLAN 50 + 60)
+! Projet : Architecture reseau resiliente - campus UFHB
+! Source : Livrable 2.2 (Guide de configuration)
+! Usage  : coller dans la CLI de l'equipement (Packet Tracer)
+! Note   : VLAN 60 isole : nonegotiate empeche la negociation DTP
+!==============================================================
+enable
+configure terminal
+hostname SW-C1
+!
+spanning-tree mode rapid-pvst
+!
+vlan 50
+ name Bibliotheque
+vlan 60
+ name Serveurs-Recherche
+!
+interface range FastEthernet0/3-7
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+interface range FastEthernet0/8-12
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+!
+! Trunk principal vers SW-DIST-1 (actif)
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 50,60
+ no shutdown
+!
+! Trunk de secours vers SW-DIST-2 (bloque par STP tant que DIST-1 est actif)
+interface FastEthernet0/2
+ switchport mode trunk
+ switchport trunk allowed vlan 50,60
+ no shutdown
+!
+! Management VLAN 80
+interface vlan 80
+ ip address 10.10.80.22 255.255.255.0
+ no shutdown
+!
+ip default-gateway 10.10.80.1
+!
+end
+write memory

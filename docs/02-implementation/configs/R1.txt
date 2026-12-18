@@ -1,0 +1,146 @@
+!==============================================================
+! R1 : routeur Active HSRP (priorite 110)
+! Projet : Architecture reseau resiliente - campus UFHB
+! Source : Livrable 2.2 (Guide de configuration)
+! Usage  : coller dans la CLI de l'equipement (Packet Tracer)
+! Note   : ip helper-address 10.10.90.11 = serveur DHCP du VLAN 90 (releve sur les captures running-config)
+!==============================================================
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+!
+! ACL de securite : isolation VLAN 60 (Recherche) et VLAN 70 (Video)
+ip access-list extended ACL-VLAN60
+ permit ip 10.10.10.0 0.0.0.255 10.10.60.0 0.0.0.255
+ permit ip 10.10.50.0 0.0.0.255 10.10.60.0 0.0.0.255
+ permit ip 10.10.80.0 0.0.0.255 10.10.60.0 0.0.0.255
+ deny ip any 10.10.60.0 0.0.0.255
+ permit ip any any
+!
+ip access-list extended ACL-VLAN70
+ permit ip 10.10.80.0 0.0.0.255 10.10.70.0 0.0.0.255
+ deny ip any 10.10.70.0 0.0.0.255
+ permit ip any any
+!
+! Interface physique : pas d'IP, trunk (router-on-a-stick)
+interface GigabitEthernet0/0
+ description TRUNK-SW-DIST1
+ no ip address
+ no shutdown
+!
+! Sous-interfaces VLAN + HSRP (IP virtuelle .1, R1 = .2, priorite 110)
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 10.10.10.2 255.255.255.0
+ ip helper-address 10.10.90.11
+ standby 10 ip 10.10.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ standby 10 timers 1 3
+!
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 10.10.20.2 255.255.255.0
+ ip helper-address 10.10.90.11
+ standby 20 ip 10.10.20.1
+ standby 20 priority 110
+ standby 20 preempt
+ standby 20 timers 1 3
+!
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 10.10.30.2 255.255.255.0
+ ip helper-address 10.10.90.11
+ standby 30 ip 10.10.30.1
+ standby 30 priority 110
+ standby 30 preempt
+ standby 30 timers 1 3
+!
+interface GigabitEthernet0/0.40
+ encapsulation dot1Q 40
+ ip address 10.10.40.2 255.255.255.0
+ ip helper-address 10.10.90.11
+ standby 40 ip 10.10.40.1
+ standby 40 priority 110
+ standby 40 preempt
+ standby 40 timers 1 3
+!
+interface GigabitEthernet0/0.50
+ encapsulation dot1Q 50
+ ip address 10.10.50.2 255.255.255.0
+ ip helper-address 10.10.90.11
+ standby 50 ip 10.10.50.1
+ standby 50 priority 110
+ standby 50 preempt
+ standby 50 timers 1 3
+!
+interface GigabitEthernet0/0.60
+ encapsulation dot1Q 60
+ ip address 10.10.60.2 255.255.255.0
+ ip helper-address 10.10.90.11
+ ip access-group ACL-VLAN60 in
+ standby 60 ip 10.10.60.1
+ standby 60 priority 110
+ standby 60 preempt
+ standby 60 timers 1 3
+!
+interface GigabitEthernet0/0.70
+ encapsulation dot1Q 70
+ ip address 10.10.70.2 255.255.255.0
+ ip helper-address 10.10.90.11
+ ip access-group ACL-VLAN70 in
+ standby 70 ip 10.10.70.1
+ standby 70 priority 110
+ standby 70 preempt
+ standby 70 timers 1 3
+!
+interface GigabitEthernet0/0.80
+ encapsulation dot1Q 80
+ ip address 10.10.80.2 255.255.255.0
+ ip helper-address 10.10.90.11
+ standby 80 ip 10.10.80.1
+ standby 80 priority 110
+ standby 80 preempt
+ standby 80 timers 1 3
+!
+interface GigabitEthernet0/0.90
+ encapsulation dot1Q 90
+ ip address 10.10.90.2 255.255.255.0
+ standby 90 ip 10.10.90.1
+ standby 90 priority 110
+ standby 90 preempt
+ standby 90 timers 1 3
+!
+! Lien inter-routeurs R1 <-> R2
+interface GigabitEthernet0/1
+ description LIEN-INTER-ROUTEURS
+ ip address 192.168.255.1 255.255.255.252
+ no shutdown
+!
+! OSPF Area 0 : sous-interfaces VLAN en passive, adjacence uniquement sur Gi0/1
+router ospf 1
+ router-id 1.1.1.1
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.30
+ passive-interface GigabitEthernet0/0.40
+ passive-interface GigabitEthernet0/0.50
+ passive-interface GigabitEthernet0/0.60
+ passive-interface GigabitEthernet0/0.70
+ passive-interface GigabitEthernet0/0.80
+ passive-interface GigabitEthernet0/0.90
+ network 10.10.10.0 0.0.0.255 area 0
+ network 10.10.20.0 0.0.0.255 area 0
+ network 10.10.30.0 0.0.0.255 area 0
+ network 10.10.40.0 0.0.0.255 area 0
+ network 10.10.50.0 0.0.0.255 area 0
+ network 10.10.60.0 0.0.0.255 area 0
+ network 10.10.70.0 0.0.0.255 area 0
+ network 10.10.80.0 0.0.0.255 area 0
+ network 10.10.90.0 0.0.0.255 area 0
+ network 192.168.255.0 0.0.0.3 area 0
+ default-information originate always
+!
+end
+write memory
