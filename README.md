@@ -50,16 +50,34 @@ Topologie hiérarchique à 3 couches, avec redondance à chaque niveau.
 
 Détail des 12 tests : [`3.2-metriques-resilience.pdf`](docs/03-tests-validation/3.2-metriques-resilience.pdf)
 
+## 🌐 Plan d'adressage
+
+Adressage uniforme en **/24 par VLAN** (choix de la Phase 1 : lisibilité et administration simplifiée). Convention commune à tous les VLAN : `.1` = IP virtuelle HSRP, `.2` = R1, `.3` = R2, hôtes statiques dès `.10`, pool DHCP `.50 – .200`.
+
+| VLAN | Nom | Réseau | Postes / équipements | Attribution |
+|---|---|---|---|---|
+| 10 | Direction | 10.10.10.0/24 | 15 | DHCP |
+| 20 | Secrétariats | 10.10.20.0/24 | 10 | DHCP |
+| 30 | Salles de cours | 10.10.30.0/24 | 25 | DHCP |
+| 40 | Labos informatiques | 10.10.40.0/24 | 30 | DHCP |
+| 50 | Bibliothèque | 10.10.50.0/24 | 20 | DHCP |
+| 60 | Serveurs recherche | 10.10.60.0/24 | 5 | Statique .10-.14 |
+| 70 | Vidéosurveillance | 10.10.70.0/24 | 10 | Statique .10-.19 |
+| 80 | Admin réseau | 10.10.80.0/24 | 5 | Statique .10-.14 |
+| 90 | Serveurs centraux | 10.10.90.0/24 | 6 | Statique .10-.15 |
+| — | Lien inter-routeurs R1–R2 | 192.168.255.0/30 | 2 | Infrastructure |
+
 ## ⚠️ Limites assumées
 
 - **SPOF résiduel** : un seul switch d'accès par bâtiment.
 - DHCP non redondant (un seul serveur, VLAN 90).
 - Pas de QoS.
 - Simulation Packet Tracer : HSRP utilisé à la place de VRRP (non supporté), temps RSTP supérieurs à ceux du matériel réel.
+- **Adressage non optimisé (VLSM)** : choix de conception de la Phase 1 : des /24 uniformes pour simplifier la lisibilité et l'administration initiale. Seul le lien inter-routeurs OSPF est déjà dimensionné au plus juste (/30). **Perspective Phase 2 :** migration vers un plan VLSM dimensionné selon la population de chaque VLAN, avec marge de croissance (par exemple /26 pour le VLAN 40, /27 pour les VLAN 10, 30 et 50, /28 pour les VLAN 20, 60, 70, 80 et 90). Gain attendu : consommation d'adresses réduite, domaines de broadcast plus petits et surface d'exposition réduite.
 
 ## 🚀 Améliorations prévues
 
-Second switch d'accès par bâtiment, DHCP failover, QoS (DSCP), switches L3 en distribution, 802.1X, DHCP Snooping + DAI, supervision (Zabbix).
+- Second switch d'accès par bâtiment, DHCP failover, QoS (DSCP), plan d'adressage VLSM, switches L3 en distribution, 802.1X, DHCP Snooping + DAI, supervision (Zabbix).
 
 ## 📂 Contenu du dépôt
 
