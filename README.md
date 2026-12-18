@@ -106,7 +106,7 @@ Cisco Packet Tracer · Cisco IOS · HSRP · OSPF · Rapid-PVST · LACP (802.3ad)
 
 ## 👥 Équipe
 
-- **Ahmadou BAKOUAN** : [LinkedIn](www.linkedin.com/in/ahmadou-bakouan) · [GitHub](https://github.com/ahmad-bkn)
+- **Ahmadou BAKOUAN** : [LinkedIn](https://www.linkedin.com/in/ahmadou-bakouan) · [GitHub](https://github.com/ahmad-bkn)
 - Encadrement : Dr. KONATE
 
 ## 📄 Licence
